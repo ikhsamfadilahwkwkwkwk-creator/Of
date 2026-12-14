@@ -1,0 +1,134 @@
+name: Build Android App
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.zip"
+      - ".github/workflows/unzip.yml"
+  workflow_dispatch:
+
+jobs:
+  build-app:
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK Command-line Tools
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
+            CMDLINE_ZIP="commandlinetools-linux-11076708_latest.zip"
+            curl -fsSL "https://dl.google.com/android/repository/${CMDLINE_ZIP}" -o "/tmp/${CMDLINE_ZIP}"
+            unzip -q "/tmp/${CMDLINE_ZIP}" -d "/tmp/cmdline-extract"
+            if [ -d "/tmp/cmdline-extract/cmdline-tools" ]; then
+              mv "/tmp/cmdline-extract/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            else
+              mv "/tmp/cmdline-extract" "$ANDROID_HOME/cmdline-tools/latest"
+            fi
+            rm -rf "/tmp/${CMDLINE_ZIP}" "/tmp/cmdline-extract"
+          fi
+
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Prepare web bundle and Capacitor Android project
+        run: |
+          if [ -f "package.json" ]; then
+            npm install
+            if grep -q '"build"' package.json; then
+              npm run build
+            fi
+          fi
+
+          GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" -type f | head -n 1 || true)
+
+          if [ -z "$GRADLEW_PATH" ]; then
+            WEB_DIR="www_bundle"
+            mkdir -p "$WEB_DIR"
+
+            HTML_FILE=$(find . -maxdepth 4 -name "index.html" -type f | head -n 1 || true)
+            if [ -n "$HTML_FILE" ]; then
+              SRC_WEB_DIR=$(dirname "$HTML_FILE")
+              cp -rn "$SRC_WEB_DIR"/. "$WEB_DIR"/ 2>/dev/null || true
+            fi
+
+            if [ -f "pack.zip" ]; then
+              unzip -qo "pack.zip" -d "$WEB_DIR"
+            fi
+
+            for dir in assets bosses cards cursor enemies pack public dist build www src; do
+              if [ -d "$dir" ] && [ "$dir" != "$WEB_DIR" ]; then
+                mkdir -p "$WEB_DIR/$dir"
+                cp -rn "$dir"/. "$WEB_DIR/$dir"/ 2>/dev/null || true
+              fi
+            done
+
+            for file in atlas.json atlas.png manifest.json preview_sheet.png; do
+              if [ -f "$file" ]; then
+                cp -f "$file" "$WEB_DIR/"
+              fi
+            done
+
+            if [ ! -f "$WEB_DIR/index.html" ]; then
+              printf '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Obsidian Roguelike</title></head><body style="background:#090608;color:#f0c858;font-family:sans-serif;padding:24px;"><h2>Obsidian Roguelike</h2><p>Web bundle ready.</p></body></html>\n' > "$WEB_DIR/index.html"
+            fi
+
+            if [ ! -f "package.json" ]; then
+              npm init -y
+            fi
+
+            npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+
+            printf '{\n  "appId": "com.obsidian.roguelike",\n  "appName": "Obsidian Roguelike",\n  "webDir": "%s"\n}\n' "$WEB_DIR" > capacitor.config.json
+
+            if [ ! -d "android" ]; then
+              npx cap add android
+            fi
+
+            mkdir -p android/app/src/main/assets
+            npx cap sync android
+          fi
+
+      - name: Build Debug APK
+        run: |
+          GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" -type f | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "Error: gradlew tidak ditemukan setelah setup."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+          cd "$PROJECT_DIR"
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: obsidian-roguelike-apk
+          path: "**/*.apk"
+          
