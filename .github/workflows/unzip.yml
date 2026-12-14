@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "obsidian-tower-repo.zip"
+      - "obsidian-tower-repo (2).zip"
   workflow_dispatch:
 
 permissions:
@@ -21,9 +21,9 @@ jobs:
 
       - name: Extract ZIP (workflow files are never extracted)
         run: |
-          test -f obsidian-tower-repo.zip
-          unzip -o obsidian-tower-repo.zip -x ".github/*" "__MACOSX/*" -d .
-          rm -f obsidian-tower-repo.zip
+          test -f obsidian-tower-repo (2).zip
+          unzip -o obsidian-tower-repo (2).zip -x ".github/*" "__MACOSX/*" -d .
+          rm -f obsidian-tower-repo (2).zip
 
       - name: Commit extracted files
         run: |
@@ -31,7 +31,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet && echo "Nothing to commit" && exit 0
-          git commit -m "Extract obsidian-tower-repo.zip"
+          git commit -m "Extract obsidian-tower-repo (2).zip"
           git push
 
       - name: Trigger APK build
