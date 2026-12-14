@@ -1,0 +1,8 @@
+{
+  "appId": "com.obsidian.tower",
+  "appName": "Obsidian Tower",
+  "webDir": "www",
+  "backgroundColor": "#090608",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

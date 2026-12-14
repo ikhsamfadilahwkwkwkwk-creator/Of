@@ -1,0 +1,23 @@
+{
+  "name": "obsidian-tower",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Obsidian Tower - offline-first pixel roguelike tower defense (web + Capacitor Android).",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "verify": "python3 scripts/verify_assets.py",
+    "tree": "python3 scripts/generate_skill_tree.py --out docs/skill_tree.png",
+    "build:www": "node scripts/build_www.cjs",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npm run build:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  },
+  "type": "module",
+  "author": "Ikhsam Fadilah"
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#090608">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Obsidian Tower</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<canvas id="arena"></canvas>
+
+<header id="top">
+  <div class="chips">
+    <div class="pill"><img class="px ic" src="assets/3x/ui/currency/coin.png" alt=""><b id="coins">0</b></div>
+    <div class="pill"><img class="px ic" src="assets/3x/ui/currency/crown.png" alt=""><b id="crowns">0</b></div>
+    <div class="pill"><img class="px ic" src="assets/3x/ui/currency/shard.png" alt=""><b id="shards">0</b></div>
+  </div>
+  <div id="levels" role="tablist"></div>
+  <div class="tools"><button id="btn-snd" class="chip" aria-label="Audio">SND</button><button id="btn-rst" class="chip" aria-label="Reset">RST</button></div>
+</header>
+
+<nav id="dock">
+  <button id="btn-slots" class="cta alt">SLOTS (7)</button>
+  <button id="btn-skills" class="cta alt">SKILLS</button>
+  <button id="btn-siege" class="cta">SIEGE</button>
+</nav>
+
+<section id="drawer-slots" class="drawer panel" aria-hidden="true">
+  <div class="dh"><b>SLOTS (7)</b><span class="grow"></span><button class="chip" data-close="slots">CLOSE</button></div>
+  <div id="slots-body" class="dbody"></div>
+</section>
+
+<section id="drawer-skills" class="drawer panel" aria-hidden="true">
+  <div class="dh"><b>SKILL TREE</b><span class="grow"></span>
+    <button class="chip zc on" data-z="0">0.75X</button><button class="chip zc" data-z="1">1X</button><button class="chip zc" data-z="2">1.5X</button>
+    <button class="chip" id="btn-center">CENTER</button><button class="chip" data-close="skills">CLOSE</button></div>
+  <div class="dbody tree"><canvas id="treecv"></canvas><div id="nodecard" class="tip"></div></div>
+</section>
+
+<div id="result" class="overlay"><div class="panel box" id="result-box"></div></div>
+<div id="toast" class="tip"></div>
+<div class="credit">BY IKHSAM FADILAH</div>
+<div id="splash"><div class="panel box"><b>OBSIDIAN TOWER</b><div class="by">CREATED BY IKHSAM FADILAH</div><div id="splash-msg">LOADING ASSETS</div><div class="pbar"><i id="splash-bar"></i></div></div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
