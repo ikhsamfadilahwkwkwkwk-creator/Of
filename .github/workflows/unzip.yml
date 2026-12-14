@@ -6,12 +6,12 @@ on:
       zip_file:
         description: "Nama file ZIP yang sudah diupload di repo"
         required: false
-        default: "obsidian.tower.repo (2).zip"
+        default: "obsidian-tower-repo (2).zip"
   push:
     branches:
       - main
     paths:
-      - "obsidian.tower.repo (2).zip"
+      - "obsidian-tower-repo (2).zip"
       - "**.zip"
 
 permissions:
@@ -30,8 +30,8 @@ jobs:
           TARGET_ZIP="${{ inputs.zip_file }}"
 
           if [ -z "$TARGET_ZIP" ]; then
-            if [ -f "obsidian.tower.repo (2).zip" ]; then
-              TARGET_ZIP="obsidian.tower.repo (2).zip"
+            if [ -f "obsidian-tower-repo (2).zip" ]; then
+              TARGET_ZIP="obsidian-tower-repo (2).zip"
             else
               TARGET_ZIP=$(find . -maxdepth 3 -name "*.zip" ! -name "pack.zip" | head -n 1 | sed 's|^\./||' || true)
             fi
@@ -47,11 +47,10 @@ jobs:
           unzip -o "$TARGET_ZIP" -d . -x ".github/workflows/*"
           rm -f "$TARGET_ZIP"
 
-          # Rapikan jika hasil ekstrak terbungkus satu folder pembungkus
           WRAPPER_DIR="${TARGET_ZIP%.zip}"
           CLEAN_WRAPPER=$(echo "$WRAPPER_DIR" | sed 's/ ([0-9]*)$//')
 
-          for candidate in "$WRAPPER_DIR" "$CLEAN_WRAPPER" "obsidian.tower.repo" "obsidian-tower-repo"; do
+          for candidate in "$WRAPPER_DIR" "$CLEAN_WRAPPER" "obsidian-tower-repo" "obsidian.tower.repo"; do
             if [ -n "$candidate" ] && [ -d "$candidate" ] && [ ! -f "index.html" ] && [ ! -f "package.json" ] && [ ! -f "gradlew" ]; then
               shopt -s dotglob
               mv "$candidate"/* .
