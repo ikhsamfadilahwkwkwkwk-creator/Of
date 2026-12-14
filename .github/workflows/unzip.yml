@@ -1,0 +1,40 @@
+name: Unzip Repository
+
+# Upload obsidian-tower-repo.zip to the repo root, then this workflow
+# extracts it into the repository and triggers the APK build.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "obsidian-tower-repo.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Extract ZIP (workflow files are never extracted)
+        run: |
+          test -f obsidian-tower-repo.zip
+          unzip -o obsidian-tower-repo.zip -x ".github/*" "__MACOSX/*" -d .
+          rm -f obsidian-tower-repo.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing to commit" && exit 0
+          git commit -m "Extract obsidian-tower-repo.zip"
+          git push
+
+      - name: Trigger APK build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-apk.yml --ref "${{ github.ref_name }}"
